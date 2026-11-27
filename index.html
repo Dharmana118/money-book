@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Money Book – Download</title>
+<meta name="description" content="Daily Money Book: track what you spend, give and receive every day. Free, private and works offline.">
+<meta name="theme-color" content="#007a47">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, plain download page for a personal money app.
+   IDEA: an app-store listing page — icon, name, one install button, the app shown on a phone.
+   PICTURE: a phone drawn in HTML showing the Today screen.
+   COLOUR and TYPE: green band #007a47, white, ink; Space Grotesk + Inter.
+   LAYOUT: green hero with text + install button and the phone; features below; install help last. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f0d);--ink:light-dark(#0b0b10,#eef3f0);--soft:light-dark(#5b6170,#9ba7a1);--line:light-dark(#e6e8ec,#22302a);--card:light-dark(#f2f4f5,#141c18);--band:light-dark(#007a47,#0d3b27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;margin:0}
+.band{padding:clamp(28px,5vw,64px) max(5vw,18px)}
+.wrap{max-width:1080px;margin:0 auto}
+.hero{background:var(--band);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,64px);align-items:center}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.brand img{width:64px;height:64px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.brand b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:20px;display:block}.brand span{font-size:14px;opacity:.85}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;text-wrap:balance}
+.lead{font-size:18px;opacity:.95;max-width:34em;margin:16px 0 26px}
+.install{display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:0 28px;border-radius:16px;border:0;background:#fff;color:#004d2c;font:700 19px Inter,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.install:focus-visible,a:focus-visible{outline:3px solid #ffd84d;outline-offset:3px}
+.install svg{width:22px;height:22px}
+.under{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;opacity:.92}
+.under a{color:#fff}
+#msg{margin-top:14px;font-size:15px;min-height:1.5em}
+.phone{justify-self:center;width:min(300px,78vw);aspect-ratio:9/18.5;border-radius:38px;background:#0b0b10;padding:10px;box-shadow:0 24px 50px rgba(0,0,0,.35)}
+.screen{height:100%;border-radius:30px;overflow:hidden;background:#fff;color:#0b0b10;display:flex;flex-direction:column;font-size:11px}
+.s-top{background:#007a47;color:#fff;padding:18px 14px 14px}
+.s-net{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:700;font-size:30px;line-height:1.1}
+.s-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px}
+.s-tiles div{background:rgba(255,255,255,.16);border-radius:8px;padding:6px}
+.s-tiles b{display:block;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:13px}
+.s-chips{display:flex;gap:5px;padding:10px 12px 4px}
+.s-chips span{border:1px solid #d5d9df;border-radius:99px;padding:3px 8px;white-space:nowrap}
+.s-row{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid #eef0f2}
+.s-row i{font-style:normal;font-size:9px;font-weight:600;color:#fff;border-radius:99px;padding:2px 6px}
+.s-row b{margin-left:auto;font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+.s-nav{margin-top:auto;display:flex;justify-content:space-around;border-top:1px solid #e6e8ec;padding:9px 0 14px;color:#5b6170}
+.s-nav span:first-child{color:#0b0b10;font-weight:600}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 32px}
+.feats h3{font-size:19px;margin-bottom:6px}
+.feats p{margin:0;color:var(--soft)}
+.feats .n{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:700;font-size:28px;color:var(--band);margin-bottom:4px}
+.help{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.help div{background:var(--card);border-radius:16px;padding:18px 20px}
+.help h3{font-size:17px;margin-bottom:8px}
+.help ol{margin:0;padding-left:20px}
+.help li{margin:4px 0}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin-bottom:22px}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+.topnav{background:var(--band);color:#fff;padding:12px max(5vw,18px);border-bottom:1px solid rgba(255,255,255,.18)}
+.topnav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topnav .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 18px "Space Grotesk",Inter,system-ui,sans-serif;min-height:44px}
+.topnav .logo img{width:32px;height:32px;border-radius:8px}
+.topnav nav{display:flex;gap:4px;flex-wrap:wrap}
+.topnav nav a{color:#fff;text-decoration:none;font-size:15px;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+.topnav nav a:hover{background:rgba(255,255,255,.12)}
+.topnav nav a.cta{background:#fff;color:#004d2c;font-weight:600}
+.faq{max-width:760px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;min-height:56px;display:flex;align-items:center;font-weight:600;font-size:18px;list-style:none}
+.faq summary::after{content:"+";margin-left:auto;font-size:24px;color:var(--soft)}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0 0 18px;color:var(--soft)}
+.foot{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
+.foot a{color:var(--soft)}
+.hero{padding-top:clamp(20px,3vw,40px)}
+@media(max-width:600px){.topnav nav a:not(.cta){display:none}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.feats,.help{grid-template-columns:minmax(0,1fr)}.phone{width:min(260px,72vw)}}
+@media(prefers-reduced-motion:no-preference){.install{transition:transform .15s}.install:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+<header class="topnav"><div class="wrap">
+  <a class="logo" href="./"><img src="icon-192.png" alt="">Money Book</a>
+  <nav aria-label="Site"><a href="#features">Features</a><a href="#how">How to install</a><a href="#faq">FAQ</a><a href="privacy.html">Privacy</a><a class="cta" href="app.html">Open app</a></nav>
+</div></header>
+<main>
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <div class="brand"><img src="icon-192.png" alt=""><div><b>Money Book</b><span>Free · Works offline · Private</span></div></div>
+      <h1>Know where every rupee goes, every day.</h1>
+      <p class="lead">Log what you spend, what you give to others and what you receive. Money Book adds up your week and month, shows what you saved, and turns regular costs into monthly totals.</p>
+      <button class="install" id="installBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        <span id="installTxt">Download the app</span>
+      </button>
+      <div id="msg" role="status"></div>
+      <div class="under"><span>Android &amp; iPhone</span><span>No sign-up</span><a href="app.html">Or use it in the browser</a></div>
+    </div>
+    <div class="phone" aria-label="Money Book on a phone, showing today's totals and entries" role="img">
+      <div class="screen" aria-hidden="true">
+        <div class="s-top"><div style="text-align:center;opacity:.9">Today · Sat, 28 Nov</div><div style="margin-top:10px;opacity:.9">Net for the day</div><div class="s-net">−₹1,370</div>
+          <div class="s-tiles"><div>Spent<b>₹870</b></div><div>Gave<b>₹500</b></div><div>Received<b>₹0</b></div></div></div>
+        <div class="s-chips"><span>Tea ₹20</span><span>Auto ₹60</span><span>Badminton ₹200</span></div>
+        <div class="s-row"><i style="background:#c7372f">Spent</i>Lunch · UPI<b>−₹170</b></div>
+        <div class="s-row"><i style="background:#c7372f">Spent</i>Badminton · Cash<b>−₹200</b></div>
+        <div class="s-row"><i style="background:#2f63e0">Gave</i>Ravi · loan<b>−₹500</b></div>
+        <div class="s-row"><i style="background:#c7372f">Spent</i>Petrol · Card<b>−₹500</b></div>
+        <div class="s-nav"><span>Today</span><span>Week</span><span>Month</span><span>Regular</span><span>People</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <h2>Everything you need for daily money</h2>
+    <div class="feats">
+      <div><div class="n">1 tap</div><h3>Quick add</h3><p>Things you log often, like tea or an auto ride, become one-tap buttons.</p></div>
+      <div><div class="n">₹ / week</div><h3>Week &amp; month totals</h3><p>See spending for each day, each week and the whole month, by category.</p></div>
+      <div><div class="n">₹200 → ₹800</div><h3>Regular expenses</h3><p>₹200 a week for badminton shows as ₹800 a month and ₹10,400 a year.</p></div>
+      <div><div class="n">Saved %</div><h3>Monthly savings</h3><p>What you received minus what you spent and gave, and how much you kept.</p></div>
+      <div><div class="n">Cash · UPI · Card</div><h3>Payment method</h3><p>See how much went out by cash, UPI and card each month.</p></div>
+      <div><div class="n">Who owes</div><h3>Money with people</h3><p>Track what you gave and got back from each person, with the balance.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how" style="padding-top:0">
+  <div class="wrap">
+    <h2>If the button doesn't install it</h2>
+    <div class="help">
+      <div><h3>Android</h3><ol><li>Open this page in <b>Chrome</b>.</li><li>Tap <b>⋮</b> (top right).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol></div>
+      <div><h3>iPhone</h3><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
+      <div><h3>Your data</h3><p style="margin:0">Entries are saved only on your phone. In the app, go to <b>Search, export &amp; backup</b> and save a backup file now and then.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq" style="padding-top:0">
+  <div class="wrap faq">
+    <h2>Questions</h2>
+    <details><summary>Is Money Book free?</summary><p>Yes. There are no ads, no sign-up and no payments.</p></details>
+    <details><summary>Where is my data stored?</summary><p>Only on your phone, inside the app. Nothing is sent to any server, so nobody else can see your entries.</p></details>
+    <details><summary>What if I change or reset my phone?</summary><p>In the app, open Search, export &amp; backup and tap Save backup file. On the new phone, install Money Book and tap Restore from file.</p></details>
+    <details><summary>Does it work without internet?</summary><p>Yes. After the first install, the app opens and saves entries with no internet at all.</p></details>
+    <details><summary>How do I get updates?</summary><p>Open the app while you have internet. It picks up the newest version by itself.</p></details>
+    <details><summary>Can I add many entries at once?</summary><p>Yes. Use Upload / paste a day and type one line per entry, like “spent 200 sports badminton cash”, or choose a CSV file.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="band" style="padding-block:24px;border-top:1px solid var(--line)"><div class="wrap foot"><span class="small" style="color:var(--soft);font-size:14px">Money Book keeps all your entries on your own device. Nothing is uploaded.</span><span style="font-size:14px;display:flex;gap:18px"><a href="app.html">Open app</a><a href="privacy.html">Privacy policy</a></span></div></footer>
+
+<script>
+{
+const btn=document.getElementById('installBtn'),txt=document.getElementById('installTxt'),msg=document.getElementById('msg');
+let deferred=null;
+const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/.test(ua);
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(standalone){txt.textContent='Open Money Book'}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;txt.textContent='Install Money Book'});
+window.addEventListener('appinstalled',()=>{deferred=null;txt.textContent='Open Money Book';msg.textContent='Installed! Money Book is now on your home screen.'});
+btn.addEventListener('click',async()=>{
+  if(standalone||txt.textContent==='Open Money Book'&&!deferred){location.href='app.html#today';return}
+  if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;
+    msg.textContent=r.outcome==='accepted'?'Installing… Money Book will appear on your home screen.':'No problem. Tap the button again whenever you like.';
+    if(r.outcome==='accepted')txt.textContent='Open Money Book';return}
+  if(isIOS)msg.textContent='On iPhone: tap the Share button in Safari, then “Add to Home Screen”.';
+  else if(isAndroid)msg.textContent='Tap ⋮ in Chrome, then “Install app”. If you don’t see it, open this page in Chrome.';
+  else msg.textContent='Open this page on your phone to install it. On a computer, use the install icon in Chrome’s address bar.';
+  document.getElementById('how').scrollIntoView({behavior:'smooth'});
+});
+}
+</script>
+</body>
+</html>

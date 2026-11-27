@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Money Book – Privacy</title>
+<meta name="theme-color" content="#007a47">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, short policy, nothing hidden.
+   IDEA: a one-page notice pinned at the front of the ledger.
+   PICTURE: the summary box stating the whole policy in one line.
+   COLOUR and TYPE: same green band, white page, ink text; Space Grotesk + Inter.
+   LAYOUT: site bar, one readable column. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f0d);--ink:light-dark(#0b0b10,#eef3f0);--soft:light-dark(#5b6170,#9ba7a1);--line:light-dark(#e6e8ec,#22302a);--card:light-dark(#e6f4ec,#10291d);--band:light-dark(#007a47,#0d3b27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
+h1,h2{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.1}
+h1{font-size:clamp(32px,5vw,44px);margin:0 0 8px}h2{font-size:21px;margin:32px 0 8px}
+.topnav{background:var(--band);padding:12px max(5vw,18px)}
+.topnav .wrap,.doc{max-width:760px;margin:0 auto}
+.topnav .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.topnav a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;gap:10px}
+.topnav .logo{font:700 18px "Space Grotesk",Inter,system-ui,sans-serif}
+.topnav img{width:32px;height:32px;border-radius:8px}
+.doc{padding:clamp(28px,5vw,56px) max(5vw,18px) 64px}
+.sum{background:var(--card);border-radius:16px;padding:18px 20px;font-size:18px;margin:20px 0 8px}
+p,li{color:var(--ink)}ul{padding-left:22px}
+.soft{color:var(--soft)}
+a{color:var(--band)}
+:focus-visible{outline:3px solid #2f63e0;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="topnav"><div class="wrap"><a class="logo" href="./"><img src="icon-192.png" alt="">Money Book</a><a href="app.html">Open app</a></div></header>
+<main class="doc">
+  <h1>Privacy policy</h1>
+  <p class="soft">Last updated: 28 November 2026</p>
+  <div class="sum"><b>In short:</b> Money Book keeps your entries only on your own device. We do not collect, upload, sell or share any of your data.</div>
+
+  <h2>What the app stores</h2>
+  <p>The amounts, names, categories, payment methods and notes you type in, and your regular expenses. These are saved in your phone's browser storage, inside the app.</p>
+
+  <h2>What we collect</h2>
+  <p>Nothing. The app has no account, no sign-up, no analytics, no advertising and no tracking. Your entries are never sent to us or anyone else.</p>
+
+  <h2>Network use</h2>
+  <ul>
+    <li>The app's files are downloaded from this website when you install or update it.</li>
+    <li>The fonts are loaded from Google Fonts. Google may see your device's IP address when they load, as with any website.</li>
+  </ul>
+
+  <h2>Backups</h2>
+  <p>When you tap <b>Save backup file</b>, the app saves a file to your phone's Downloads. You decide where that file goes. If you share it, the person you share it with can read your entries.</p>
+
+  <h2>Deleting your data</h2>
+  <p>Uninstall the app, or clear the site data for this website in your browser settings. Make a backup first if you want to keep your entries.</p>
+
+  <h2>Children</h2>
+  <p>Money Book is not directed at children and collects no data from anyone.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted on this page with a new date.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy: open an issue at <a href="https://github.com/Dharmana118/money-book/issues">github.com/Dharmana118/money-book/issues</a>.</p>
+</main>
+</body>
+</html>
