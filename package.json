@@ -1,0 +1,9 @@
+{
+  "name": "money-book",
+  "private": true,
+  "description": "Money Book website, app and notification server",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "web-push": "3.6.7"
+  }
+}

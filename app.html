@@ -36,7 +36,7 @@ input,textarea{width:100%;min-height:48px;border:1px solid var(--line);border-ra
 textarea{min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:15px;line-height:1.7}
 label,.lab{display:block;font-size:13px;color:var(--soft);margin:0 0 6px}
 .navbar{position:sticky;bottom:0;display:flex;justify-content:space-around;border-top:1px solid var(--line);background:var(--bg);padding:6px 0 max(14px,env(safe-area-inset-bottom));margin-top:auto;z-index:5}
-.navbar a{display:flex;align-items:center;justify-content:center;min-width:56px;min-height:44px;font-size:13px;color:var(--soft);text-decoration:none}
+.navbar a{display:flex;align-items:center;justify-content:center;min-width:48px;flex:1;min-height:44px;font-size:13px;color:var(--soft);text-decoration:none}
 .navbar a.on{color:var(--ink);font-weight:600}
 .hero{background:var(--band);color:var(--bandInk);padding:16px 20px 20px}
 .dnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -229,12 +229,80 @@ label,.lab{display:block;font-size:13px;color:var(--soft);margin:0 0 6px}
   <div class="pad" style="padding-bottom:20px"><div class="small soft" id="sSum"></div><ul class="list" id="sList"></ul></div>
 </section>
 
+<!-- ============ SPLITS ============ -->
+<section id="v-splits" data-view hidden>
+  <div class="pad" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h1 id="gName">Splits</h1><p class="small soft" id="gSub" style="margin:6px 0 0">Share costs with roommates. Everyone in the group sees each split and gets a notification.</p></div><button id="gRefresh" aria-label="Refresh splits" style="flex:none">↻</button></div>
+  <div class="pad small" id="gStatus" role="status"></div>
+
+  <!-- not in a group yet -->
+  <div id="gSetup" hidden>
+    <div class="pad"><form class="card" id="gJoinForm" style="display:flex;flex-direction:column;gap:10px">
+      <h2 style="margin:0">Join your roommates</h2>
+      <p class="small soft" style="margin:0">Got a 6-letter code from a roommate? Enter it here.</p>
+      <div><label for="jCode">Group code</label><input id="jCode" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="e.g. 5YQCM2" style="text-transform:uppercase;letter-spacing:.15em;font-weight:600"></div>
+      <div><label for="jName">Your name</label><input id="jName" maxlength="40" placeholder="e.g. Ravi"></div>
+      <div id="jTaken" hidden class="note"></div>
+      <button class="primary" type="submit">Join group</button>
+    </form></div>
+    <div class="pad" style="padding-bottom:20px"><form class="card" id="gCreateForm" style="display:flex;flex-direction:column;gap:10px">
+      <h2 style="margin:0">Or start a new group</h2>
+      <div><label for="cName">Group name</label><input id="cName" maxlength="60" placeholder="e.g. Flat 302"></div>
+      <div><label for="cMe">Your name</label><input id="cMe" maxlength="40" placeholder="e.g. Mohith"></div>
+      <button type="submit">Create group</button>
+    </form></div>
+  </div>
+
+  <!-- in a group -->
+  <div id="gMain" hidden>
+    <div class="pad"><div class="hero" style="border-radius:18px">
+      <div class="small">Your balance in this group</div>
+      <div class="big" id="gMine">₹0</div>
+      <div class="small" id="gMineTxt" style="margin-top:4px"></div>
+    </div></div>
+    <div class="pad"><h2>Who owes whom</h2><ul class="list" id="gDebts"></ul></div>
+    <div class="pad"><button class="primary wide" id="gAdd">+ Add a split</button></div>
+    <div class="pad" id="gNotifyBox"></div>
+    <div class="pad"><h2>Activity</h2><ul class="list" id="gFeed"></ul></div>
+    <div class="pad" style="padding-bottom:20px">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <h2 style="margin:0">Invite roommates</h2>
+        <div class="small soft">Group code</div>
+        <div class="num" style="font-size:30px;font-weight:700;letter-spacing:.12em" id="gCode"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="primary" id="gWa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;text-decoration:none">Invite on WhatsApp</a><button id="gCopy">Copy invite</button></div>
+        <div class="small soft" id="gMembers"></div>
+        <button id="gLeave" class="small" style="align-self:flex-start;color:var(--spent);min-height:36px">Leave group</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ADD SPLIT ============ -->
+<section id="v-splitadd" data-view hidden>
+  <div class="top"><button id="sCancel">Cancel</button><h1 style="font-size:18px">New split</h1><span style="width:52px"></span></div>
+  <form id="sForm" class="pad" autocomplete="off" style="display:flex;flex-direction:column;gap:18px;padding-bottom:20px">
+    <div><label for="sAmt" style="text-align:center">Total amount (₹)</label><input id="sAmt" class="amtIn" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" required></div>
+    <div><label for="sTitle">What was it?</label><input id="sTitle" maxlength="80" placeholder="e.g. Groceries, Electricity, Pizza" required></div>
+    <div><span class="lab">Paid by</span><div class="pills" id="sPaid" role="group" aria-label="Paid by"></div></div>
+    <div><span class="lab">Split</span><div class="seg" id="sMode" role="group" aria-label="How to split" style="grid-template-columns:1fr 1fr"><button type="button" data-v="equal">Equally</button><button type="button" data-v="custom">Custom amounts</button></div></div>
+    <div id="sEqual"><span class="lab">Between</span><div class="pills" id="sWho" role="group" aria-label="Split between"></div></div>
+    <div id="sCustom" hidden style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="note" id="sCalc"></div>
+    <div class="box" style="padding:14px;display:flex;flex-direction:column;gap:12px">
+      <label style="display:flex;align-items:center;gap:10px;margin:0;color:var(--ink);font-size:16px"><input type="checkbox" id="sLog" checked style="width:22px;min-height:22px;height:22px">Add my share to my expenses</label>
+      <div id="sLogMore" style="display:flex;flex-direction:column;gap:10px"><div><span class="lab">Category</span><div class="pills" id="sCat"></div></div><div id="sPayWrap"><span class="lab">I paid by</span><div class="seg" id="sPay" role="group" aria-label="Payment method"><button type="button" data-v="Cash">Cash</button><button type="button" data-v="UPI">UPI</button><button type="button" data-v="Card">Card</button></div></div></div>
+    </div>
+    <div class="small soft" id="sErr" role="alert"></div>
+    <button class="primary wide" type="submit" id="sSave">Save split &amp; notify</button>
+  </form>
+</section>
+
 <nav class="navbar" id="navbar" aria-label="Main">
-  <a href="#today" data-n="today">Today</a><a href="#week" data-n="week">Week</a><a href="#month" data-n="month">Month</a><a href="#regular" data-n="regular">Regular</a><a href="#people" data-n="people">People</a>
+  <a href="#today" data-n="today">Today</a><a href="#week" data-n="week">Week</a><a href="#month" data-n="month">Month</a><a href="#splits" data-n="splits">Splits</a><a href="#regular" data-n="regular">Regular</a><a href="#people" data-n="people">People</a>
 </nav>
 </div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 
+<script src="supabase.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -465,15 +533,202 @@ $('#copyCsv').onclick=async()=>{const q=v=>/[",\n]/.test(v)?'"'+String(v).replac
 /* open an entry from any list */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b||b.closest('#upList'))return;cur=b.dataset.date;openForm(b.dataset.open)});
 
+/* ---------- SPLITS (shared with roommates) ---------- */
+const CFG={url:'https://einzphmpcsgekhvovmcz.supabase.co',key:'sb_publishable_pWn1q6uzXCQHPcERVexU1w_zuLR3wGH',api:'https://money-book-ten-rho.vercel.app/api/notify',vapid:'BEjC1H5Hm05OV80Icy4XR9B_lMmQ3vcdUXOU1MoxIRbOO0CPkbMczjAa3TSysZ5EjsCa93opMngQoPWP4UAPgnk'};
+const SP={sb:null,ready:false,me:null,group:null,members:[],splits:[],settles:[],loading:false,err:'',form:{paid:null,mode:'equal',who:new Set(),custom:{},cat:'Food',pay:'UPI'},confirm:null};
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const r2=n=>Math.round((+n||0)*100)/100;
+const mName=id=>{const m=SP.members.find(x=>x.id===id);return m?(m.id===SP.me?'You':m.name):'Someone'};
+const gStatus=(t,warn)=>{const el=$('#gStatus');el.textContent=t||'';el.style.color=warn?'var(--warn)':'var(--soft)'};
+
+function spInit(){
+  if(SP.sb||!window.supabase||CFG.url.startsWith('__'))return !!SP.sb;
+  SP.sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'moneybook-auth'}});
+  const g=LS('moneybookGroup');if(g){SP.me=g.member_id;SP.group={id:g.group_id,name:g.name||'Splits',code:g.code||''}}
+  const cache=LS('moneybookGroupCache');if(cache&&SP.group&&cache.gid===SP.group.id){SP.members=cache.members||[];SP.splits=cache.splits||[];SP.settles=cache.settles||[]}
+  return true}
+async function spAuth(){const {data}=await SP.sb.auth.getSession();if(data&&data.session)return data.session;
+  const r=await SP.sb.auth.signInAnonymously();if(r.error)throw r.error;return r.data.session}
+async function spLoad(quiet){
+  if(!spInit()){gStatus('Splits are not connected yet.',true);return}
+  if(!SP.group){renderSplits();return}
+  if(!navigator.onLine){gStatus('You’re offline. Showing the last saved copy; splits need internet to update.',true);renderSplits();return}
+  SP.loading=true;if(!quiet)gStatus('Updating…');
+  try{await spAuth();const gid=SP.group.id;
+    const [g,m,s,t]=await Promise.all([
+      SP.sb.from('groups').select('id,name,code').eq('id',gid).maybeSingle(),
+      SP.sb.from('members').select('id,name,user_id').eq('group_id',gid).order('created_at'),
+      SP.sb.from('splits').select('*').eq('group_id',gid).eq('deleted',false).order('created_at',{ascending:false}).limit(500),
+      SP.sb.from('settlements').select('*').eq('group_id',gid).eq('deleted',false).order('created_at',{ascending:false}).limit(500)]);
+    const e=g.error||m.error||s.error||t.error;if(e)throw e;
+    if(!g.data){spForget();gStatus('You are no longer in that group.',true);return}
+    SP.group=g.data;SP.members=m.data;SP.splits=s.data;SP.settles=t.data;
+    if(!SP.members.some(x=>x.id===SP.me)){spForget();gStatus('This phone is no longer a member of that group. Join again with the code.',true);return}
+    LS('moneybookGroup',{group_id:gid,member_id:SP.me,name:SP.group.name,code:SP.group.code});
+    LS('moneybookGroupCache',{gid,members:SP.members,splits:SP.splits,settles:SP.settles});
+    gStatus('');spPushSync();
+  }catch(err){gStatus('Could not update splits: '+(err.message||'check your internet'),true)}
+  SP.loading=false;renderSplits()}
+function spForget(){SP.group=null;SP.me=null;SP.members=[];SP.splits=[];SP.settles=[];LS('moneybookGroup',null);LS('moneybookGroupCache',null);renderSplits()}
+
+/* balances: positive = others owe this person */
+function spNet(){const net={};SP.members.forEach(m=>net[m.id]=0);
+  for(const s of SP.splits){net[s.paid_by]=(net[s.paid_by]||0)+(+s.amount);for(const [k,v] of Object.entries(s.shares||{}))net[k]=(net[k]||0)-(+v)}
+  for(const t of SP.settles){net[t.from_member]=(net[t.from_member]||0)+(+t.amount);net[t.to_member]=(net[t.to_member]||0)-(+t.amount)}
+  for(const k in net)net[k]=r2(net[k]);return net}
+function spDebts(net){const cr=[],db=[];for(const [k,v] of Object.entries(net)){if(v>0.009)cr.push([k,v]);else if(v<-0.009)db.push([k,-v])}
+  cr.sort((a,b)=>b[1]-a[1]);db.sort((a,b)=>b[1]-a[1]);const out=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const x=Math.min(db[i][1],cr[j][1]);out.push({from:db[i][0],to:cr[j][0],amt:r2(x)});db[i][1]-=x;cr[j][1]-=x;if(db[i][1]<0.01)i++;if(cr[j][1]<0.01)j++}
+  return out}
+
+function renderSplits(){
+  const ok=spInit();$('#gSetup').hidden=!ok||!!SP.group;$('#gMain').hidden=!ok||!SP.group;
+  if(!ok){gStatus('Splits are not connected yet.',true);return}
+  if(!SP.group){$('#gName').textContent='Splits';$('#gSub').hidden=false;const j=new URLSearchParams(location.search).get('join');if(j&&!$('#jCode').value)$('#jCode').value=j.toUpperCase().slice(0,6);return}
+  $('#gName').textContent=SP.group.name;$('#gSub').hidden=true;
+  const net=spNet(),mine=net[SP.me]||0,debts=spDebts(net);
+  $('#gMine').textContent=(mine>0?'+':'')+fmt(mine);
+  $('#gMineTxt').textContent=mine>0.009?'Your roommates owe you this in total.':mine<-0.009?'You owe this in total.':'You’re all settled up.';
+  $('#gDebts').innerHTML=debts.length?debts.map((d,i)=>{const meIn=d.from===SP.me||d.to===SP.me;const key='settle-'+d.from+'-'+d.to;const conf=SP.confirm===key;
+    return`<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0"><div><span class="who">${esc(mName(d.from))}</span> ${d.from===SP.me?'owe':'owes'} <span class="who">${esc(d.to===SP.me?'you':mName(d.to))}</span></div><div class="amt" style="${d.to===SP.me?'color:var(--got)':''}">${fmt(d.amt)}</div>
+      ${meIn?`<button data-settle="${i}" style="grid-column:1/-1;justify-self:start;min-height:40px${conf?';background:var(--ink);color:var(--bg)':''}">${conf?`Tap again to confirm ${fmt(d.amt)} was paid`:'Record payment'}</button>`:''}</li>`}).join(''):'<li class="empty" style="border:0">Everyone is settled up.</li>';
+  $('#gDebts').onclick=async e=>{const b=e.target.closest('[data-settle]');if(!b)return;const d=debts[+b.dataset.settle];const key='settle-'+d.from+'-'+d.to;
+    if(SP.confirm!==key){SP.confirm=key;renderSplits();setTimeout(()=>{if(SP.confirm===key){SP.confirm=null;renderSplits()}},5000);return}
+    SP.confirm=null;b.disabled=true;await spSettle(d)};
+  const feed=[...SP.splits.map(s=>({k:'s',at:s.created_at,s})),...SP.settles.map(t=>({k:'t',at:t.created_at,t}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,60);
+  const logged=new Set(LS('moneybookSplitLogged')||[]);
+  $('#gFeed').innerHTML=feed.length?feed.map(f=>{
+    if(f.k==='t'){const t=f.t;return`<li style="padding:12px 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center"><span class="chip c-got">Paid</span><div><div class="who">${esc(mName(t.from_member))} paid ${esc(t.to_member===SP.me?'you':mName(t.to_member))}</div><div class="small soft">${esc(short(t.paid_on))} · recorded by ${esc(mName(t.created_by))}</div></div><div class="amt">${fmt(t.amount)}</div>
+      ${t.created_by===SP.me?`<button data-tdel="${esc(t.id)}" class="small" style="grid-column:2/-1;justify-self:end;min-height:36px;color:var(--spent)">${SP.confirm==='t'+t.id?'Tap again to delete':'Delete'}</button>`:''}</li>`}
+    const s=f.s,my=+(s.shares||{})[SP.me]||0,canLog=my>0&&!logged.has(s.id);
+    return`<li style="padding:12px 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center"><span class="chip c-spent">Split</span><div><div class="who">${esc(s.title)}</div><div class="small soft">${esc(short(s.spent_on))} · paid by ${esc(mName(s.paid_by))}${s.created_by!==s.paid_by?' · added by '+esc(mName(s.created_by)):''}</div></div><div style="text-align:right"><div class="amt">${fmt(s.amount)}</div><div class="small soft">${my?'your share '+fmt(my):'not in it'}</div></div>
+      ${canLog||s.created_by===SP.me?`<div style="grid-column:2/-1;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">${canLog?`<button data-slog="${esc(s.id)}" class="small" style="min-height:36px">Add my share to my expenses</button>`:''}${s.created_by===SP.me?`<button data-sdel="${esc(s.id)}" class="small" style="min-height:36px;color:var(--spent)">${SP.confirm==='s'+s.id?'Tap again to delete':'Delete'}</button>`:''}</div>`:''}</li>`}).join(''):'<li class="empty" style="border:0">No splits yet. Tap “Add a split” after a shared bill.</li>';
+  $('#gCode').textContent=SP.group.code;
+  const link=location.origin+location.pathname.replace(/[^/]*$/,'')+'app.html?join='+encodeURIComponent(SP.group.code)+'#splits';
+  const msg=`Join our "${SP.group.name}" group on Money Book to split bills: ${link}\nGroup code: ${SP.group.code}`;
+  $('#gWa').href='https://wa.me/?text='+encodeURIComponent(msg);
+  $('#gCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Invite copied')}catch(e){toast('Copy blocked — use WhatsApp instead')}};
+  $('#gMembers').textContent='Members: '+SP.members.map(m=>m.id===SP.me?m.name+' (you)':m.name).join(', ');
+  renderNotifyBox()}
+
+$('#gFeed').onclick=async e=>{
+  const lg=e.target.closest('[data-slog]'),sd=e.target.closest('[data-sdel]'),td=e.target.closest('[data-tdel]');
+  if(lg){const s=SP.splits.find(x=>x.id===lg.dataset.slog);if(s)spLogShare(s,'Other','');renderSplits();return}
+  const key=sd?'s'+sd.dataset.sdel:td?'t'+td.dataset.tdel:null;if(!key)return;
+  if(SP.confirm!==key){SP.confirm=key;renderSplits();setTimeout(()=>{if(SP.confirm===key){SP.confirm=null;renderSplits()}},5000);return}
+  SP.confirm=null;const table=sd?'splits':'settlements',id=key.slice(1);
+  const r=await SP.sb.from(table).update({deleted:true}).eq('id',id);if(r.error){toast('Could not delete: '+r.error.message);return}
+  toast(sd?'Split deleted':'Payment deleted');spLoad(true)};
+
+function spLogShare(s,cat,pay){const my=r2((s.shares||{})[SP.me]);if(!(my>0))return;const d=isDate(s.spent_on)?s.spent_on:today();
+  const e={id:uid(),t:'spent',amt:my,who:s.title,cat:cats('spent').includes(cat)?cat:'Other',pay:pay||'',note:'Split · paid by '+(s.paid_by===SP.me?'me':mName(s.paid_by)),at:Date.now()};
+  setDay(d,[...ents(d),e]);const l=new Set(LS('moneybookSplitLogged')||[]);l.add(s.id);LS('moneybookSplitLogged',[...l].slice(-2000));toast(`Added ${fmt(my)} to your expenses`)}
+
+async function spNotify(kind,id){try{const {data}=await SP.sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;if(!tok)return null;
+  const r=await fetch(CFG.api,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({kind,id})});return r.ok?await r.json():null}catch(e){return null}}
+const notifiedTxt=r=>r&&r.sent?` · ${r.sent} notification${r.sent===1?'':'s'} sent`:r&&r.people?' · roommates haven’t turned on notifications yet':'';
+
+async function spSettle(d){try{await spAuth();
+  const r=await SP.sb.from('settlements').insert({group_id:SP.group.id,created_by:SP.me,from_member:d.from,to_member:d.to,amount:d.amt,paid_on:today()}).select('id').single();
+  if(r.error)throw r.error;const n=await spNotify('settle',r.data.id);toast('Payment recorded'+notifiedTxt(n));
+  if(d.from===SP.me){const e={id:uid(),t:'gave',amt:d.amt,who:mName(d.to),cat:'Payment',pay:'',note:'Settled split',at:Date.now()};setDay(today(),[...ents(today()),e])}
+  else if(d.to===SP.me){const e={id:uid(),t:'got',amt:d.amt,who:mName(d.from),cat:'Repaid',pay:'',note:'Settled split',at:Date.now()};setDay(today(),[...ents(today()),e])}
+  spLoad(true)}catch(err){toast('Could not record: '+(err.message||'check internet'));renderSplits()}}
+
+/* create / join */
+$('#gCreateForm').onsubmit=async e=>{e.preventDefault();const name=$('#cName').value.trim(),me=$('#cMe').value.trim();if(!name||!me){toast('Enter a group name and your name');return}
+  if(!spInit())return;const b=e.submitter||e.target.querySelector('button');b.disabled=true;gStatus('Creating group…');
+  try{await spAuth();const r=await SP.sb.rpc('create_group',{p_name:name,p_my_name:me});if(r.error)throw r.error;
+    SP.group={id:r.data.group_id,name,code:r.data.code};SP.me=r.data.member_id;LS('moneybookGroup',{group_id:SP.group.id,member_id:SP.me,name,code:r.data.code});
+    await spLoad(true);toast('Group created — invite your roommates')}catch(err){gStatus('Could not create the group: '+(err.message||'check internet'),true)}b.disabled=false};
+async function spJoin(claim){const code=$('#jCode').value.trim().toUpperCase(),me=$('#jName').value.trim();if(code.length!==6||!me){toast('Enter the 6-letter code and your name');return}
+  if(!spInit())return;gStatus('Joining…');
+  try{await spAuth();const r=await SP.sb.rpc('join_group',{p_code:code,p_my_name:me,p_claim:claim||null});if(r.error)throw r.error;
+    if(r.data.name_taken){const t=r.data.name_taken[0];$('#jTaken').hidden=false;
+      $('#jTaken').innerHTML=`Someone called <b>${esc(t.name)}</b> is already in this group. If that’s you on a new phone, <button type="button" data-claim="${esc(t.id)}" style="min-height:36px;margin-top:6px">Yes, I’m ${esc(t.name)}</button> Otherwise change your name above.`;gStatus('');return}
+    $('#jTaken').hidden=true;SP.group={id:r.data.group_id,name:'',code};SP.me=r.data.member_id;LS('moneybookGroup',{group_id:SP.group.id,member_id:SP.me,name:'',code});
+    history.replaceState(null,'',location.pathname+'#splits');await spLoad(true);toast('You joined '+(SP.group.name||'the group'))}
+  catch(err){gStatus(/wrong code/.test(err.message||'')?'That code didn’t match any group. Check it with your roommate.':'Could not join: '+(err.message||'check internet'),true)}}
+$('#gJoinForm').onsubmit=e=>{e.preventDefault();spJoin()};
+$('#jTaken').onclick=e=>{const b=e.target.closest('[data-claim]');if(b)spJoin(b.dataset.claim)};
+$('#gRefresh').onclick=()=>spLoad();
+$('#gLeave').onclick=async()=>{if(SP.confirm!=='leave'){SP.confirm='leave';$('#gLeave').textContent='Tap again to leave this group';setTimeout(()=>{SP.confirm=null;$('#gLeave').textContent='Leave group'},5000);return}
+  SP.confirm=null;try{await SP.sb.rpc('leave_group',{p_group:SP.group.id})}catch(e){}spForget();toast('You left the group')};
+
+/* notifications */
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+function renderNotifyBox(){const box=$('#gNotifyBox');
+  if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){
+    box.innerHTML=isIOS&&!standalone?'<div class="card small">To get notifications on iPhone, open this page in Safari, tap <b>Share → Add to Home Screen</b>, then open Money Book from your home screen.</div>':'<div class="card small soft">This browser can’t show notifications. Install the app from Chrome to get them.</div>';return}
+  const p=Notification.permission;
+  box.innerHTML=p==='granted'?'<div class="small soft">Notifications are on for this phone.</div>':p==='denied'?'<div class="card small">Notifications are blocked. Turn them on in your phone’s settings for Money Book (or for this site in Chrome).</div>':
+    '<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div class="small"><b>Get notified</b> when a roommate adds a split or a payment.</div><button class="primary" id="gPush" style="flex:none">Turn on</button></div>';
+  const b=$('#gPush');if(b)b.onclick=async()=>{b.disabled=true;const r=await Notification.requestPermission();if(r==='granted'){await spPushSync(true);toast('Notifications turned on')}renderNotifyBox()}}
+async function spPushSync(force){try{if(!SP.group||!SP.me||Notification.permission!=='granted')return;
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(CFG.vapid)});
+  const j=sub.toJSON(),last=LS('moneybookPushSaved');if(!force&&last===j.endpoint+'|'+SP.me)return;
+  const r=await SP.sb.from('push_subs').upsert({endpoint:j.endpoint,member_id:SP.me,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});
+  if(!r.error)LS('moneybookPushSaved',j.endpoint+'|'+SP.me)}catch(e){}}
+
+/* add split form */
+function openSplit(){if(!SP.group){location.hash='splits';return}const F=SP.form;F.paid=SP.me;F.mode='equal';F.who=new Set(SP.members.map(m=>m.id));F.custom={};$('#sCustom').innerHTML='';
+  $('#sForm').reset();$('#sLog').checked=true;$('#sErr').textContent='';SP.ready=true;location.hash='splitadd';setTimeout(()=>$('#sAmt').focus(),50)}
+$('#gAdd').onclick=openSplit;
+function splitShares(){const F=SP.form,amt=r2($('#sAmt').value);const sh={};
+  if(F.mode==='equal'){const ids=SP.members.map(m=>m.id).filter(id=>F.who.has(id));if(!ids.length||!(amt>0))return{sh,amt,ok:false,msg:'Pick who shares this'};
+    const each=Math.floor(amt*100/ids.length)/100;let rest=r2(amt-each*ids.length);ids.forEach(id=>sh[id]=each);
+    const first=ids.includes(F.paid)?F.paid:ids[0];sh[first]=r2(sh[first]+rest);return{sh,amt,ok:true,msg:`${fmt(each)} each · ${ids.length} people`}}
+  let sum=0;for(const m of SP.members){const v=r2(F.custom[m.id]);if(v>0){sh[m.id]=v;sum+=v}}sum=r2(sum);
+  const left=r2(amt-sum);return{sh,amt,ok:amt>0&&Math.abs(left)<0.01&&sum>0,msg:Math.abs(left)<0.01?'Amounts add up':left>0?`${fmt(left)} still to assign`:`${fmt(-left)} too much`}}
+function paintSplit(){const F=SP.form;if(!SP.group)return;
+  $('#sPaid').innerHTML=SP.members.map(m=>`<button type="button" data-v="${esc(m.id)}" aria-pressed="${m.id===F.paid}">${esc(m.id===SP.me?'Me':m.name)}</button>`).join('');
+  $$('#sMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===F.mode));
+  $('#sEqual').hidden=F.mode!=='equal';$('#sCustom').hidden=F.mode!=='custom';
+  $('#sWho').innerHTML=SP.members.map(m=>`<button type="button" data-v="${esc(m.id)}" aria-pressed="${F.who.has(m.id)}">${esc(m.id===SP.me?'Me':m.name)}</button>`).join('');
+  if(F.mode==='custom'&&!$('#sCustom').children.length)$('#sCustom').innerHTML=SP.members.map(m=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:center"><label for="cu-${esc(m.id)}" style="margin:0;color:var(--ink);font-size:16px">${esc(m.id===SP.me?'Me':m.name)}</label><input id="cu-${esc(m.id)}" data-m="${esc(m.id)}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹0"></div>`).join('');
+  const r=splitShares();$('#sCalc').textContent=$('#sAmt').value?r.msg+(r.sh[SP.me]?` · your share ${fmt(r.sh[SP.me])}`:''):'Enter the total amount';
+  $('#sLogMore').hidden=!$('#sLog').checked;$('#sPayWrap').hidden=F.paid!==SP.me;
+  const cs=cats('spent');if(!cs.includes(F.cat))F.cat='Other';
+  $('#sCat').innerHTML=cs.map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===F.cat}">${esc(c)}</button>`).join('');
+  $$('#sPay button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===F.pay))}
+$('#sPaid').onclick=e=>{const b=e.target.closest('button');if(b){SP.form.paid=b.dataset.v;paintSplit()}};
+$('#sMode').onclick=e=>{const b=e.target.closest('button');if(b){SP.form.mode=b.dataset.v;paintSplit()}};
+$('#sWho').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=SP.form.who;w.has(b.dataset.v)?w.delete(b.dataset.v):w.add(b.dataset.v);paintSplit()};
+$('#sCustom').oninput=e=>{const i=e.target.closest('[data-m]');if(i){SP.form.custom[i.dataset.m]=i.value;const r=splitShares();$('#sCalc').textContent=r.msg+(r.sh[SP.me]?` · your share ${fmt(r.sh[SP.me])}`:'')}};
+$('#sAmt').oninput=paintSplit;$('#sLog').onchange=paintSplit;
+$('#sCat').onclick=e=>{const b=e.target.closest('button');if(b){SP.form.cat=b.dataset.v;paintSplit()}};
+$('#sPay').onclick=e=>{const b=e.target.closest('button');if(b){SP.form.pay=b.dataset.v;paintSplit()}};
+$('#sCancel').onclick=()=>{location.hash='splits'};
+$('#sForm').onsubmit=async e=>{e.preventDefault();const title=$('#sTitle').value.trim(),r=splitShares();
+  if(!title){$('#sTitle').focus();return}if(!r.ok){$('#sErr').textContent=r.msg;return}
+  const btn=$('#sSave');btn.disabled=true;btn.textContent='Saving…';
+  try{await spAuth();const ins=await SP.sb.from('splits').insert({group_id:SP.group.id,created_by:SP.me,paid_by:SP.form.paid,title:title.slice(0,80),amount:r.amt,shares:r.sh,spent_on:today()}).select('*').single();
+    if(ins.error)throw ins.error;
+    if($('#sLog').checked)spLogShare(ins.data,SP.form.cat,SP.form.paid===SP.me?SP.form.pay:'');
+    const n=await spNotify('split',ins.data.id);location.hash='splits';toast('Split saved'+notifiedTxt(n));spLoad(true)}
+  catch(err){$('#sErr').textContent='Could not save: '+(err.message||'check your internet')}
+  btn.disabled=false;btn.textContent='Save split & notify'};
+
+/* refresh when the app comes back, or a notification arrives */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&view==='splits')spLoad(true)});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='refresh-splits')spLoad(true)});
+addEventListener('online',()=>{if(view==='splits')spLoad(true)});
+if(new URLSearchParams(location.search).get('join')&&!location.hash)location.hash='splits';
+addEventListener('hashchange',()=>{if(location.hash==='#splits')spLoad(true)});
+spInit();
+
 /* ---------- views ---------- */
-const VIEWS=['today','add','week','month','regular','people','upload','search'];
-function show(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='today';if(v==='add'&&!$('#addTitle').textContent)v='today';view=v;
-  $$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+v);$('#navbar').hidden=v==='add'||v==='upload'||v==='search';
+const VIEWS=['today','add','week','month','splits','splitadd','regular','people','upload','search'];
+function show(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='today';if(v==='add'&&!$('#addTitle').textContent)v='today';if(v==='splitadd'&&!SP.ready)v='splits';view=v;
+  $$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+v);$('#navbar').hidden=v==='add'||v==='upload'||v==='search'||v==='splitadd';
   $$('#navbar a').forEach(a=>a.classList.toggle('on',a.dataset.n===v));render();window.scrollTo(0,0)}
-function render(){if(view==='today')renderToday();else if(view==='week')renderWeek();else if(view==='month')renderMonth();else if(view==='regular')renderRegular();else if(view==='people')renderPeople();else if(view==='upload')renderUpload();else if(view==='search')renderSearch();else if(view==='add')paintForm();
+function render(){if(view==='today')renderToday();else if(view==='week')renderWeek();else if(view==='month')renderMonth();else if(view==='regular')renderRegular();else if(view==='people')renderPeople();else if(view==='upload')renderUpload();else if(view==='search')renderSearch();else if(view==='add')paintForm();else if(view==='splits')renderSplits();else if(view==='splitadd')paintSplit();
   $('#names').innerHTML=[...new Set(all().map(e=>e.who).filter(Boolean))].slice(0,300).map(n=>`<option value="${esc(n)}">`).join('')}
 addEventListener('hashchange',show);
-$('#addTitle').textContent='';show();
+$('#addTitle').textContent='';show();if(view==='splits')spLoad(true);
 
 /* ---------- phone storage ---------- */
 mode='local';loadLocal();status('Saved on this phone · works offline');render();
