@@ -1,5 +1,5 @@
 // Money Book: offline support and split notifications.
-const CACHE = 'money-book-v4';
+const CACHE = 'money-book-v5';
 const CORE = ['./app.html', './index.html', './privacy.html', './manifest.webmanifest', './supabase.js', './icon-192.png', './icon-512.png', './maskable-512.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
@@ -27,20 +27,25 @@ self.addEventListener('push', e => {
       icon: 'icon-192.png',
       badge: 'icon-192.png',
       tag: d.tag || 'money-book',
-      data: { view: d.view || 'splits' }
+      data: { group: d.group || null }
     });
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    list.forEach(c => c.postMessage({ type: 'refresh-splits' }));
+    list.forEach(c => c.postMessage({ type: 'refresh-splits', group: d.group || null }));
   })());
 });
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const target = new URL('app.html#' + ((e.notification.data && e.notification.data.view) || 'splits'), self.registration.scope).href;
+  const g = e.notification.data && e.notification.data.group;
+  const target = new URL('app.html' + (g ? '?g=' + encodeURIComponent(g) : '') + '#' + (g ? 'group' : 'groups'), self.registration.scope).href;
   e.waitUntil((async () => {
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of list) {
-      if (c.url.startsWith(self.registration.scope)) { await c.focus(); c.navigate ? c.navigate(target) : null; c.postMessage({ type: 'refresh-splits' }); return; }
+      if (c.url.startsWith(self.registration.scope)) {
+        await c.focus();
+        c.postMessage({ type: 'refresh-splits', group: g || null, open: true });
+        return;
+      }
     }
     await self.clients.openWindow(target);
   })());
